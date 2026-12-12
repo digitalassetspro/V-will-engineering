@@ -9,7 +9,7 @@ import {
   TAMIL_SUPPORT_COPY,
   TIMELINE_OPTIONS,
 } from '../data/siteData';
-import { captureUtmParams, trackEvent } from '../lib/analytics';
+import { trackEvent } from '../lib/analytics';
 
 interface EnquiryFormProps {
   defaultService?: string;
@@ -148,60 +148,61 @@ export function EnquiryForm({
     setSubmitting(true);
     setServerError('');
 
-    try {
-      const utm = captureUtmParams();
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...form,
-          sourcePage,
-          campaignTargetLocation: utm.campaignTargetLocation,
-          utm: {
-            source: utm.source,
-            medium: utm.medium,
-            campaign: utm.campaign,
-            content: utm.content,
-            term: utm.term,
-          },
-        }),
-      });
+    const effectiveDistrict =
+      form.district === 'Other District in Tamil Nadu' ? form.otherDistrict.trim() : form.district;
+    const referenceId = `VW-${new Date().getFullYear().toString().slice(-2)}${Math.random()
+      .toString(36)
+      .slice(2, 8)
+      .toUpperCase()}`;
 
-      const data = await response.json();
+    const chennaiBelt = new Set(['Chennai', 'Chengalpattu', 'Kanchipuram', 'Tiruvallur', 'Vellore']);
+    const westBelt = new Set(['Coimbatore', 'Tiruppur', 'Erode', 'Salem', 'Hosur / Krishnagiri']);
+    const assignedDesk = chennaiBelt.has(effectiveDistrict)
+      ? `Chennai & North TN Desk (${form.service})`
+      : westBelt.has(effectiveDistrict)
+        ? `Western TN Engineering Desk (${form.service})`
+        : `Central & South TN Desk (${form.service})`;
 
-      if (!response.ok || !data.ok) {
-        if (data.fieldErrors && typeof data.fieldErrors === 'object') {
-          setFieldErrors(data.fieldErrors);
-        }
-        setServerError(
-          data.error || 'Could not submit your enquiry right now. Please try again or call +91 89712 12228.'
-        );
-        return;
-      }
+    const lines = [
+      'Hello V-Will Engineering Team,',
+      `New Construction Project Enquiry (${referenceId})`,
+      '',
+      `Name: ${form.name.trim()}`,
+      `Mobile: ${form.mobile.trim()}`,
+      `Service Needed: ${form.service}`,
+      `Location: ${effectiveDistrict}`,
+    ];
+    if (form.projectType) lines.push(`Property Type: ${form.projectType}`);
+    if (form.budgetBand) lines.push(`Approx. Budget: ${form.budgetBand}`);
+    if (form.startTimeline) lines.push(`Start Timeline: ${form.startTimeline}`);
+    if (form.projectArea.trim()) lines.push(`Approx. Area: ${form.projectArea.trim()}`);
+    if (form.description.trim()) lines.push(`Project Note: ${form.description.trim()}`);
+    lines.push('');
+    lines.push(`Desk: ${assignedDesk}`);
 
-      trackEvent('generate_lead', {
-        service: form.service,
-        district: form.district === 'Other District in Tamil Nadu' ? form.otherDistrict : form.district,
-        source_page: sourcePage,
-        whatsapp_cloud_delivered: Boolean(data.whatsappDelivered),
-      });
+    const whatsappMessage = lines.join('\n');
+    const whatsappUrl = `https://wa.me/918971212228?text=${encodeURIComponent(whatsappMessage)}`;
 
-      setSuccess({
-        referenceId: data.referenceId,
-        assignedDesk: data.assignedDesk || 'V-Will Engineering Desk',
-        duplicate: Boolean(data.duplicate),
-        whatsappDelivered: Boolean(data.whatsappDelivered),
-        whatsappUrl: data.whatsappUrl || BUSINESS.whatsappHref,
-        whatsappMessage: data.whatsappMessage || '',
-        message: data.message || 'Thanks for reaching out!',
-      });
-    } catch {
-      setServerError(
-        'Network issue while sending your enquiry. Your details are still saved below—please retry or call +91 89712 12228.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    // Brief settling delay for smooth button feedback
+    await new Promise((resolve) => setTimeout(resolve, 250));
+
+    trackEvent('generate_lead', {
+      service: form.service,
+      district: effectiveDistrict,
+      source_page: sourcePage,
+      mode: 'client_preview',
+    });
+
+    setSuccess({
+      referenceId,
+      assignedDesk,
+      duplicate: false,
+      whatsappDelivered: false,
+      whatsappUrl,
+      whatsappMessage,
+      message: 'Thanks for reaching out!',
+    });
+    setSubmitting(false);
   };
 
   if (success) {
