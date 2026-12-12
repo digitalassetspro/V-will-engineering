@@ -1,0 +1,8 @@
+{
+  "name": "V-Will Engineering",
+  "description": "Commercial building construction, renovation, waterproofing, epoxy coating, and specialist engineering services across Tamil Nadu by V-Will Engineering Private Limited.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #0B493B;
+  --color-forest-deep: #07352B;
+  --color-charcoal: #202724;
+  --color-pearl: #F7F5EF;
+  --color-pearl-warm: #EFECE3;
+  --color-gold: #C6A46A;
+  --color-gold-deep: #9E7D45;
+  --color-concrete: #B9B9B1;
+  --color-slate-body: #454F4B;
+  --font-display: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Plus Jakarta Sans", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-pearl);
+    color: var(--color-charcoal);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0B493B;
+    outline-offset: 2px;
+  }
+}
+
+.font-tamil {
+  font-family: var(--font-tamil);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes subtleHeroScale {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.04);
+  }
+}
+
+.hero-subtle-motion {
+  animation: subtleHeroScale 11s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-subtle-motion {
+    animation: none;
+    transform: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
