@@ -1,14 +1,16 @@
 import React from 'react';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
-import { BUSINESS, SERVICES } from '../data/siteData';
+import { BUSINESS, SERVICES, type Lang } from '../data/siteData';
 import { VWillLogo } from './VWillLogo';
 import { trackEvent } from '../lib/analytics';
 
 interface FooterProps {
+  lang: Lang;
   onNavigate: (path: string, sectionId?: string) => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ lang, onNavigate }: FooterProps) {
+  const isTa = lang === 'ta';
   const handleNav = (e: React.MouseEvent, path: string, sectionId?: string) => {
     e.preventDefault();
     onNavigate(path, sectionId);
@@ -28,10 +30,12 @@ export function Footer({ onNavigate }: FooterProps) {
               <VWillLogo variant="dark-bg" size="md" />
             </a>
             <p className="text-sm font-medium text-[#C6A46A] tracking-wide">
-              {BUSINESS.tagline}
+              {isTa ? BUSINESS.taglineTa : BUSINESS.tagline}
             </p>
             <p className="text-sm text-[#F7F5EF]/85 leading-relaxed max-w-sm">
-              {BUSINESS.legalName} delivers commercial building construction, renovation, waterproofing, epoxy coating and specialist engineering services across Tamil Nadu.
+              {isTa
+                ? `${BUSINESS.legalName} தென்னிந்தியா முழுவதும் வணிக கட்டிட கட்டுமானம், புதுப்பித்தல், வாட்டர்ப்ரூஃபிங், எபாக்சி ஃப்ளோரிங் மற்றும் சிறப்புப் பொறியியல் சேவைகளை வழங்குகிறது.`
+                : `${BUSINESS.legalName} delivers commercial building construction, renovation, waterproofing, epoxy coating and specialist engineering services across South India.`}
             </p>
             <div className="space-y-2.5 pt-1 text-sm text-[#F7F5EF]/90">
               <a
@@ -50,7 +54,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 className="flex items-center gap-2.5 hover:text-[#C6A46A] transition-colors w-fit"
               >
                 <MessageCircle className="w-4 h-4 text-[#C6A46A] shrink-0" />
-                <span>WhatsApp Engineering Desk</span>
+                <span>{isTa ? 'வாட்ஸ்அப் பொறியியல் பிரிவு' : 'WhatsApp Engineering Desk'}</span>
               </a>
               <a
                 href={`mailto:${BUSINESS.email}`}
@@ -61,7 +65,11 @@ export function Footer({ onNavigate }: FooterProps) {
               </a>
               <div className="flex items-start gap-2.5 text-[#F7F5EF]/80">
                 <MapPin className="w-4 h-4 text-[#C6A46A] shrink-0 mt-0.5" />
-                <span>{BUSINESS.locationSummary} (Serving Tamil Nadu subject to project scope and availability)</span>
+                <span>
+                  {isTa
+                    ? 'சென்னை · திட்ட அளவைப் பொறுத்து தென்னிந்தியா முழுவதும் சேவை'
+                    : 'Chennai · Serving South India subject to project scope and availability'}
+                </span>
               </div>
             </div>
           </div>
@@ -69,7 +77,7 @@ export function Footer({ onNavigate }: FooterProps) {
           {/* 11 Services Links */}
           <div className="lg:col-span-5">
             <h2 className="text-sm font-semibold text-[#C6A46A] mb-4">
-              11 Engineering Service Categories
+              {isTa ? '11 பொறியியல் சேவைப் பிரிவுகள்' : '11 Engineering Service Categories'}
             </h2>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-[#F7F5EF]/85">
               {SERVICES.map((service) => (
@@ -79,7 +87,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, `/${service.slug}/`)}
                     className="hover:text-[#C6A46A] transition-colors"
                   >
-                    {service.name}
+                    {isTa ? service.tamilName : service.name}
                   </a>
                 </li>
               ))}
@@ -90,7 +98,7 @@ export function Footer({ onNavigate }: FooterProps) {
           <div className="lg:col-span-3 space-y-6">
             <div>
               <h2 className="text-sm font-semibold text-[#C6A46A] mb-4">
-                Company &amp; Coverage
+                {isTa ? 'நிறுவனம் & சேவைப் பகுதிகள்' : 'Company & Coverage'}
               </h2>
               <ul className="space-y-2.5 text-sm text-[#F7F5EF]/85">
                 <li>
@@ -99,7 +107,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/about-us/')}
                     className="hover:text-[#C6A46A] transition-colors"
                   >
-                    About V-Will Engineering
+                    {isTa ? 'V-Will Engineering பற்றி' : 'About V-Will Engineering'}
                   </a>
                 </li>
                 <li>
@@ -108,7 +116,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/projects/')}
                     className="hover:text-[#C6A46A] transition-colors"
                   >
-                    Project Portfolio &amp; Scope
+                    {isTa ? 'திட்டப் பணிகள் & மாதிரிகள்' : 'Project Portfolio & Scope'}
                   </a>
                 </li>
                 <li>
@@ -117,7 +125,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/locations/')}
                     className="hover:text-[#C6A46A] transition-colors"
                   >
-                    Tamil Nadu Service Areas
+                    {isTa ? 'தென்னிந்தியா சேவைப் பகுதிகள்' : 'South India Service Areas'}
                   </a>
                 </li>
                 <li>
@@ -126,7 +134,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/', 'enquiry-form')}
                     className="hover:text-[#C6A46A] transition-colors"
                   >
-                    Request Project Estimate
+                    {isTa ? 'விசாரணை சமர்ப்பிக்கவும்' : 'Submit An Enquiry'}
                   </a>
                 </li>
               </ul>
@@ -140,7 +148,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/privacy-policy/')}
                     className="hover:text-[#F7F5EF] transition-colors"
                   >
-                    Privacy Policy
+                    {isTa ? 'தனியுரிமைக் கொள்கை' : 'Privacy Policy'}
                   </a>
                 </li>
                 <li>
@@ -149,7 +157,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleNav(e, '/terms/')}
                     className="hover:text-[#F7F5EF] transition-colors"
                   >
-                    Terms of Use
+                    {isTa ? 'பயன்பாட்டு விதிமுறைகள்' : 'Terms of Use'}
                   </a>
                 </li>
               </ul>
@@ -163,7 +171,9 @@ export function Footer({ onNavigate }: FooterProps) {
             © {new Date().getFullYear()} {BUSINESS.legalName}. All rights reserved.
           </p>
           <p>
-            43+ Years of Combined Engineering Experience · 179+ Completed Projects · 11 Service Categories
+            {isTa
+              ? '43+ ஆண்டுகள் ஒருங்கிணைந்த பொறியியல் அனுபவம் · 179+ நிறைவடைந்த திட்டங்கள் · தென்னிந்தியா'
+              : '43+ Years of Combined Engineering Experience · 179+ Completed Projects · South India'}
           </p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BUSINESS, SERVICES } from './data/siteData';
+import { BUSINESS, SERVICES, type Lang } from './data/siteData';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { MobileContactBar } from './components/MobileContactBar';
@@ -16,18 +16,21 @@ function normalizePath(rawPath: string): string {
 }
 
 export default function App() {
+  const [lang, setLang] = useState<Lang>('en');
   const [currentPath, setCurrentPath] = useState<string>(() =>
     normalizePath(typeof window !== 'undefined' ? window.location.pathname : '/')
   );
-  const [preselectedService, setPreselectedService] = useState<string>('');
-  const [preselectedDistrict, setPreselectedDistrict] = useState<string>('');
+  const [preselectedCity, setPreselectedCity] = useState<string>('');
+  const [preselectedServiceContext, setPreselectedServiceContext] = useState<string>('');
 
-  // Capture UTM campaign parameters on first arrival
   useEffect(() => {
     captureUtmParams();
   }, []);
 
-  // Sync browser back/forward buttons
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(normalizePath(window.location.pathname));
@@ -36,49 +39,69 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Dynamic SEO, JSON-LD & Analytics per route
   useEffect(() => {
     const slug = currentPath.replace(/^\/|\/$/g, '');
     const matchedService = SERVICES.find((s) => s.slug === slug);
 
     if (matchedService) {
       applyPageSeo({
-        title: `${matchedService.name} in Tamil Nadu | ${BUSINESS.shortName}`,
-        description: `${matchedService.shortBenefit} Delivered by ${BUSINESS.legalName} across Tamil Nadu. Request your project estimate today.`,
+        title: `${matchedService.name} in South India | ${BUSINESS.shortName}`,
+        description: `${matchedService.shortBenefit} Delivered by ${BUSINESS.legalName} across South India. Submit an enquiry today.`,
         canonicalPath: `/${matchedService.slug}/`,
         jsonLd: {
           '@context': 'https://schema.org',
-          '@type': 'Service',
-          name: matchedService.name,
-          description: matchedService.summary,
-          provider: {
-            '@type': 'Organization',
-            name: BUSINESS.legalName,
-            url: BUSINESS.url,
-          },
-          areaServed: {
-            '@type': 'State',
-            name: 'Tamil Nadu',
-          },
+          '@graph': [
+            {
+              '@type': 'Service',
+              name: matchedService.name,
+              description: matchedService.summary,
+              provider: {
+                '@type': 'Organization',
+                name: BUSINESS.legalName,
+                url: BUSINESS.url,
+              },
+              areaServed: {
+                '@type': 'Place',
+                name: 'South India',
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Home',
+                  item: BUSINESS.url,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: matchedService.name,
+                  item: `${BUSINESS.url}/${matchedService.slug}/`,
+                },
+              ],
+            },
+          ],
         },
       });
       trackEvent('view_service', { service_slug: matchedService.slug });
     } else if (currentPath === '/about-us/') {
       applyPageSeo({
         title: `About Us | ${BUSINESS.legalName}`,
-        description: `Learn about ${BUSINESS.legalName}, our leadership (M. Srikanth & A. Murugesan), 43+ years of combined engineering experience and 179+ completed projects across Tamil Nadu.`,
+        description: `Learn about ${BUSINESS.legalName}, our leadership (M. Srikanth & A. Murugesan), 43+ years of combined engineering experience and 179+ completed projects across South India.`,
         canonicalPath: '/about-us/',
       });
     } else if (currentPath === '/projects/') {
       applyPageSeo({
         title: `Projects & Engineering Scope Portfolio | ${BUSINESS.shortName}`,
-        description: `Explore representative commercial construction, renovation, epoxy flooring, waterproofing and infrastructure project scopes by ${BUSINESS.shortName} across Tamil Nadu.`,
+        description: `Explore representative commercial construction, renovation, epoxy flooring, waterproofing and infrastructure project scopes by ${BUSINESS.shortName} across South India.`,
         canonicalPath: '/projects/',
       });
     } else if (currentPath === '/locations/') {
       applyPageSeo({
-        title: `Tamil Nadu Service Coverage | ${BUSINESS.shortName}`,
-        description: `Commercial construction and specialist engineering services across Chennai, Coimbatore, Salem, Trichy, Madurai and Tamil Nadu districts subject to scope.`,
+        title: `South India Service Coverage | ${BUSINESS.shortName}`,
+        description: `Commercial construction and specialist engineering services across Chennai, Bengaluru, Hyderabad, Coimbatore, Kochi, Madurai and South India cities subject to scope.`,
         canonicalPath: '/locations/',
       });
     } else if (currentPath === '/privacy-policy/') {
@@ -95,9 +118,9 @@ export default function App() {
       });
     } else {
       applyPageSeo({
-        title: 'V-Will Engineering | Commercial Construction Company in Tamil Nadu',
+        title: "V-Will Engineering | South India's Commercial Construction & Engineering Works",
         description:
-          'Need commercial construction or engineering services in Tamil Nadu? V-Will Engineering offers construction, renovation, waterproofing, epoxy coating and specialist works. Discuss your project today.',
+          "South India's commercial construction & engineering works: building construction, renovation, waterproofing, epoxy coating & 11 specialist services. Submit an enquiry today.",
         canonicalPath: '/',
       });
     }
@@ -147,9 +170,9 @@ export default function App() {
   }, [currentPath, navigate]);
 
   const handlePreselectAndScroll = useCallback(
-    (opts: { service?: string; district?: string }) => {
-      if (opts.service !== undefined) setPreselectedService(opts.service);
-      if (opts.district !== undefined) setPreselectedDistrict(opts.district);
+    (opts: { serviceContext?: string; city?: string }) => {
+      if (opts.serviceContext !== undefined) setPreselectedServiceContext(opts.serviceContext);
+      if (opts.city !== undefined) setPreselectedCity(opts.city);
       navigate('/', 'enquiry-form');
     },
     [navigate]
@@ -159,21 +182,28 @@ export default function App() {
     const slug = currentPath.replace(/^\/|\/$/g, '');
     const matchedService = SERVICES.find((s) => s.slug === slug);
     if (matchedService) {
-      return <ServiceDetailPage service={matchedService} onNavigate={navigate} />;
+      return (
+        <ServiceDetailPage
+          service={matchedService}
+          lang={lang}
+          onNavigate={navigate}
+        />
+      );
     }
 
     switch (currentPath) {
       case '/about-us/':
-        return <AboutPage onNavigate={navigate} />;
+        return <AboutPage lang={lang} onNavigate={navigate} />;
       case '/projects/':
         return (
           <ProjectsPage
+            lang={lang}
             onNavigate={navigate}
             onPreselectAndScroll={handlePreselectAndScroll}
           />
         );
       case '/locations/':
-        return <LocationsPage onNavigate={navigate} />;
+        return <LocationsPage lang={lang} onNavigate={navigate} />;
       case '/privacy-policy/':
         return <LegalPage type="privacy" onNavigate={navigate} />;
       case '/terms/':
@@ -181,9 +211,11 @@ export default function App() {
       default:
         return (
           <HomePage
+            lang={lang}
+            onChangeLang={setLang}
             onNavigate={navigate}
-            preselectedService={preselectedService}
-            preselectedDistrict={preselectedDistrict}
+            preselectedCity={preselectedCity}
+            preselectedServiceContext={preselectedServiceContext}
             onPreselectAndScroll={handlePreselectAndScroll}
           />
         );
@@ -201,6 +233,7 @@ export default function App() {
 
       <Header
         currentPath={currentPath}
+        lang={lang}
         onNavigate={navigate}
         onOpenEstimate={handleOpenEstimate}
       />
@@ -209,8 +242,8 @@ export default function App() {
         {renderPage()}
       </div>
 
-      <Footer onNavigate={navigate} />
-      <MobileContactBar />
+      <Footer lang={lang} onNavigate={navigate} />
+      <MobileContactBar lang={lang} />
     </div>
   );
 }

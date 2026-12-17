@@ -105,7 +105,7 @@ export function ProjectLightbox({ project, onClose, onRequestEstimate }: Project
         {/* Footer Action */}
         <div className="px-5 sm:px-6 py-4 bg-[#EFECE3] border-t border-[#B9B9B1]/60 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <span className="text-xs text-[#454F4B]">
-            Planning a similar scope in Tamil Nadu? Discuss requirements with our engineers.
+            Planning a similar scope in South India? Discuss requirements with our engineers.
           </span>
           <button
             type="button"

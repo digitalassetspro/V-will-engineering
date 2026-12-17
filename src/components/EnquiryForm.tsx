@@ -1,95 +1,65 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Phone, MessageCircle, Send } from 'lucide-react';
 import {
-  BUDGET_BANDS,
   BUSINESS,
-  PROJECT_TYPES,
-  SERVICES,
-  TAMIL_NADU_DISTRICTS,
-  TAMIL_SUPPORT_COPY,
-  TIMELINE_OPTIONS,
+  SOUTH_INDIA_CITIES_SUGGESTIONS,
+  UI_COPY,
+  type Lang,
 } from '../data/siteData';
 import { trackEvent } from '../lib/analytics';
 
 interface EnquiryFormProps {
-  defaultService?: string;
-  defaultDistrict?: string;
+  defaultCity?: string;
+  defaultServiceContext?: string;
   sourcePage?: string;
-  showTamilHelper?: boolean;
+  lang?: Lang;
   onNavigatePrivacy?: () => void;
 }
 
 interface FormState {
   name: string;
-  mobile: string;
-  service: string;
-  district: string;
-  otherDistrict: string;
-  projectType: string;
-  budgetBand: string;
-  startTimeline: string;
-  projectArea: string;
-  description: string;
+  phone: string;
+  email: string;
+  city: string;
   consentGiven: boolean;
   company_website: string; // honeypot
 }
 
 interface SubmissionSuccess {
   referenceId: string;
-  assignedDesk: string;
-  duplicate: boolean;
-  whatsappDelivered: boolean;
   whatsappUrl: string;
-  whatsappMessage: string;
-  message: string;
+  summaryText: string;
 }
 
 export function EnquiryForm({
-  defaultService = '',
-  defaultDistrict = '',
+  defaultCity = '',
+  defaultServiceContext = '',
   sourcePage = '/',
-  showTamilHelper = false,
+  lang = 'en',
   onNavigatePrivacy,
 }: EnquiryFormProps) {
+  const t = UI_COPY[lang];
+  const isTa = lang === 'ta';
+
   const [hasStarted, setHasStarted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [serverError, setServerError] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState<SubmissionSuccess | null>(null);
 
   const [form, setForm] = useState<FormState>({
     name: '',
-    mobile: '',
-    service: defaultService,
-    district: defaultDistrict,
-    otherDistrict: '',
-    projectType: '',
-    budgetBand: '',
-    startTimeline: '',
-    projectArea: '',
-    description: '',
+    phone: '',
+    email: '',
+    city: defaultCity,
     consentGiven: true,
     company_website: '',
   });
 
   useEffect(() => {
-    if (defaultService) {
-      setForm((prev) => ({ ...prev, service: defaultService }));
+    if (defaultCity) {
+      setForm((prev) => ({ ...prev, city: defaultCity }));
     }
-  }, [defaultService]);
-
-  useEffect(() => {
-    if (defaultDistrict) {
-      const matched = TAMIL_NADU_DISTRICTS.find(
-        (d) => d.toLowerCase() === defaultDistrict.toLowerCase()
-      );
-      setForm((prev) => ({
-        ...prev,
-        district: matched || 'Other District in Tamil Nadu',
-        otherDistrict: matched ? '' : defaultDistrict,
-      }));
-    }
-  }, [defaultDistrict]);
+  }, [defaultCity]);
 
   const markFormStarted = () => {
     if (!hasStarted) {
@@ -108,33 +78,46 @@ export function EnquiryForm({
         return next;
       });
     }
-    if (serverError) setServerError('');
   };
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
+
     if (form.name.trim().length < 2) {
-      errors.name = 'Please enter your name (at least 2 letters).';
+      errors.name = isTa
+        ? 'தயவுசெய்து உங்கள் பெயரை உள்ளிடவும் (குறைந்தது 2 எழுத்துக்கள்).'
+        : 'Please enter your full name (at least 2 characters).';
     }
-    const digits = form.mobile.replace(/\D/g, '');
+
+    const digits = form.phone.replace(/\D/g, '');
     const validPhone =
       (digits.length === 10 && /^[6-9]\d{9}$/.test(digits)) ||
       (digits.length === 12 && digits.startsWith('91') && /^[6-9]\d{9}$/.test(digits.slice(2))) ||
       (digits.length === 11 && digits.startsWith('0') && /^[6-9]\d{9}$/.test(digits.slice(1)));
     if (!validPhone) {
-      errors.mobile = 'Enter a valid 10-digit Indian mobile number (e.g., 98400 12345).';
+      errors.phone = isTa
+        ? 'சரியான 10 இலக்க இந்திய மொபைல் எண்ணை உள்ளிடவும்.'
+        : 'Please enter a valid 10-digit Indian phone number.';
     }
-    if (!form.service) {
-      errors.service = 'Please select the service you need.';
+
+    const emailTrimmed = form.email.trim();
+    const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailTrimmed);
+    if (!validEmail) {
+      errors.email = isTa
+        ? 'சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும் (எ.கா., name@company.com).'
+        : 'Please enter a valid email address (e.g., name@company.com).';
     }
-    if (!form.district) {
-      errors.district = 'Please select your project district or city.';
+
+    if (form.city.trim().length < 2) {
+      errors.city = isTa
+        ? 'தென்னிந்தியாவில் உள்ள உங்கள் நகரத்தை உள்ளிடவும்.'
+        : 'Please enter your project city in South India.';
     }
-    if (form.district === 'Other District in Tamil Nadu' && form.otherDistrict.trim().length < 2) {
-      errors.otherDistrict = 'Please enter your project town or district name.';
-    }
+
     if (!form.consentGiven) {
-      errors.consentGiven = 'Please confirm permission so V-Will Engineering can connect with you on WhatsApp or phone.';
+      errors.consentGiven = isTa
+        ? 'தொடர்பு கொள்ள அனுமதிப் பெட்டியைத் தேர்ந்தெடுக்கவும்.'
+        : 'Please confirm permission for V-Will Engineering to contact you regarding this enquiry.';
     }
 
     setFieldErrors(errors);
@@ -143,64 +126,44 @@ export function EnquiryForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (form.company_website.trim().length > 0) return;
     if (!validate()) return;
 
     setSubmitting(true);
-    setServerError('');
 
-    const effectiveDistrict =
-      form.district === 'Other District in Tamil Nadu' ? form.otherDistrict.trim() : form.district;
     const referenceId = `VW-${new Date().getFullYear().toString().slice(-2)}${Math.random()
       .toString(36)
       .slice(2, 8)
       .toUpperCase()}`;
 
-    const chennaiBelt = new Set(['Chennai', 'Chengalpattu', 'Kanchipuram', 'Tiruvallur', 'Vellore']);
-    const westBelt = new Set(['Coimbatore', 'Tiruppur', 'Erode', 'Salem', 'Hosur / Krishnagiri']);
-    const assignedDesk = chennaiBelt.has(effectiveDistrict)
-      ? `Chennai & North TN Desk (${form.service})`
-      : westBelt.has(effectiveDistrict)
-        ? `Western TN Engineering Desk (${form.service})`
-        : `Central & South TN Desk (${form.service})`;
-
     const lines = [
       'Hello V-Will Engineering Team,',
-      `New Construction Project Enquiry (${referenceId})`,
+      `New Commercial Project Enquiry (${referenceId})`,
       '',
       `Name: ${form.name.trim()}`,
-      `Mobile: ${form.mobile.trim()}`,
-      `Service Needed: ${form.service}`,
-      `Location: ${effectiveDistrict}`,
+      `Phone Number: ${form.phone.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `City: ${form.city.trim()}`,
     ];
-    if (form.projectType) lines.push(`Property Type: ${form.projectType}`);
-    if (form.budgetBand) lines.push(`Approx. Budget: ${form.budgetBand}`);
-    if (form.startTimeline) lines.push(`Start Timeline: ${form.startTimeline}`);
-    if (form.projectArea.trim()) lines.push(`Approx. Area: ${form.projectArea.trim()}`);
-    if (form.description.trim()) lines.push(`Project Note: ${form.description.trim()}`);
-    lines.push('');
-    lines.push(`Desk: ${assignedDesk}`);
+    if (defaultServiceContext) {
+      lines.push(`Service Page Context: ${defaultServiceContext}`);
+    }
 
-    const whatsappMessage = lines.join('\n');
-    const whatsappUrl = `https://wa.me/918971212228?text=${encodeURIComponent(whatsappMessage)}`;
+    const summaryText = lines.join('\n');
+    const whatsappUrl = `https://wa.me/918971212228?text=${encodeURIComponent(summaryText)}`;
 
-    // Brief settling delay for smooth button feedback
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await new Promise((resolve) => setTimeout(resolve, 260));
 
     trackEvent('generate_lead', {
-      service: form.service,
-      district: effectiveDistrict,
+      city: form.city.trim(),
       source_page: sourcePage,
-      mode: 'client_preview',
+      service_context: defaultServiceContext || 'general',
     });
 
     setSuccess({
       referenceId,
-      assignedDesk,
-      duplicate: false,
-      whatsappDelivered: false,
       whatsappUrl,
-      whatsappMessage,
-      message: 'Thanks for reaching out!',
+      summaryText,
     });
     setSubmitting(false);
   };
@@ -208,38 +171,33 @@ export function EnquiryForm({
   if (success) {
     return (
       <div
-        className="bg-white border border-[#0B493B]/35 rounded-sm p-6 sm:p-8"
+        className="bg-white border border-[#0B493B]/35 rounded-sm p-6 sm:p-8 shadow-sm"
         role="status"
         aria-live="polite"
       >
         <div className="flex items-start gap-3">
           <CheckCircle2 className="w-6 h-6 text-[#0B493B] shrink-0 mt-0.5" />
           <div>
-            <p className="text-xs font-semibold text-[#0B493B]">
-              Enquiry Submitted · Reference {success.referenceId}
+            <p className="text-xs font-semibold text-[#0B493B] tabular-nums">
+              {t.formSuccessEyebrow} {success.referenceId}
             </p>
             <h3 className="text-xl sm:text-2xl font-bold text-[#202724] mt-1">
-              Thanks for Reaching Out!
+              {t.formSuccessTitle}
             </h3>
             <p className="text-sm text-[#454F4B] mt-2 leading-relaxed">
-              {success.whatsappDelivered
-                ? `Your construction enquiry has been delivered directly to V-Will Engineering on WhatsApp (${BUSINESS.phoneDisplay}). Our team (${success.assignedDesk}) will review your project and connect with you shortly.`
-                : `Your construction enquiry has been recorded for ${success.assignedDesk}. Tap the button below to open your pre-filled message directly in V-Will Engineering's WhatsApp chat (${BUSINESS.phoneDisplay}).`}
+              {t.formSuccessBody}
             </p>
           </div>
         </div>
 
-        {/* Clean Formatted WhatsApp Summary Preview */}
-        {success.whatsappMessage && (
-          <div className="mt-5 bg-[#F7F5EF] border border-[#B9B9B1]/60 rounded-sm p-4">
-            <p className="text-xs font-semibold text-[#0B493B] mb-2">
-              WhatsApp Enquiry Summary
-            </p>
-            <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#202724] leading-relaxed">
-              {success.whatsappMessage}
-            </pre>
-          </div>
-        )}
+        <div className="mt-5 bg-[#F7F5EF] border border-[#B9B9B1]/60 rounded-sm p-4">
+          <p className="text-xs font-semibold text-[#0B493B] mb-2">
+            {t.formSuccessSummaryTitle}
+          </p>
+          <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#202724] leading-relaxed">
+            {success.summaryText}
+          </pre>
+        </div>
 
         <div className="mt-6 flex flex-col sm:flex-row flex-wrap gap-3">
           <a
@@ -250,11 +208,7 @@ export function EnquiryForm({
             className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#F7F5EF] bg-[#0B493B] hover:bg-[#07352B] rounded-sm transition-colors min-h-[48px]"
           >
             <MessageCircle className="w-4 h-4 text-[#C6A46A]" />
-            <span>
-              {success.whatsappDelivered
-                ? 'Continue in V-Will WhatsApp Chat'
-                : 'Open V-Will WhatsApp Chat'}
-            </span>
+            <span>{t.formSuccessWaCta}</span>
           </a>
 
           <a
@@ -263,22 +217,27 @@ export function EnquiryForm({
             className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#202724] bg-[#EFECE3] hover:bg-[#E4DFD2] border border-[#B9B9B1] rounded-sm transition-colors min-h-[48px]"
           >
             <Phone className="w-4 h-4 text-[#0B493B]" />
-            <span>Call {BUSINESS.phoneDisplay}</span>
+            <span>
+              {t.formSuccessCallCta} {BUSINESS.phoneDisplay}
+            </span>
           </a>
 
           <button
             type="button"
             onClick={() => {
               setSuccess(null);
-              setForm((prev) => ({
-                ...prev,
-                description: '',
-                projectArea: '',
-              }));
+              setForm({
+                name: '',
+                phone: '',
+                email: '',
+                city: defaultCity,
+                consentGiven: true,
+                company_website: '',
+              });
             }}
             className="inline-flex items-center justify-center px-3 py-3 text-sm font-medium text-[#454F4B] hover:text-[#202724] underline underline-offset-4 cursor-pointer"
           >
-            Submit Another Enquiry
+            {t.formSuccessReset}
           </button>
         </div>
       </div>
@@ -289,24 +248,14 @@ export function EnquiryForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="bg-white border border-[#B9B9B1]/80 rounded-sm p-6 sm:p-8"
+      className="bg-white border border-[#B9B9B1]/80 rounded-sm p-6 sm:p-8 shadow-sm"
     >
       <div className="pb-5 mb-6 border-b border-[#B9B9B1]/45">
-        <p className="text-xs font-semibold text-[#0B493B]">
-          Simple Construction Project Qualification · Direct to V-Will WhatsApp
-        </p>
-        <h3 className="text-lg sm:text-xl font-bold text-[#202724] mt-1">
-          Tell Us About Your Construction Requirement
-        </h3>
+        <p className="text-xs font-semibold text-[#0B493B]">{t.formEyebrow}</p>
+        <h3 className="text-lg sm:text-xl font-bold text-[#202724] mt-1">{t.formTitle}</h3>
       </div>
 
-      {showTamilHelper && (
-        <p className="font-tamil text-sm text-[#0B493B] bg-[#F7F5EF] border border-[#0B493B]/20 px-4 py-3 rounded-sm mb-6 leading-relaxed">
-          {TAMIL_SUPPORT_COPY.formNote}
-        </p>
-      )}
-
-      {/* Honeypot Field */}
+      {/* Honeypot */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="company_website">Leave this blank</label>
         <input
@@ -320,221 +269,104 @@ export function EnquiryForm({
         />
       </div>
 
-      {serverError && (
-        <div
-          role="alert"
-          className="mb-5 p-4 rounded-sm bg-red-50 border border-red-300 text-sm text-red-900"
-        >
-          {serverError}
-        </div>
-      )}
-
       <div className="space-y-5">
-        {/* Row 1: Name & Mobile */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Name */}
           <div>
             <label htmlFor="vw-name" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Your Name <span className="text-red-700">*</span>
+              {t.formNameLabel} <span className="text-red-700">*</span>
             </label>
             <input
               id="vw-name"
+              name="name"
               type="text"
               required
               autoComplete="name"
               value={form.name}
               onChange={(e) => updateField('name', e.target.value)}
-              placeholder="e.g., S. Karthikeyan"
+              placeholder={t.formNamePlaceholder}
               aria-invalid={Boolean(fieldErrors.name)}
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
+              className="w-full min-h-[48px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none transition-colors"
             />
             {fieldErrors.name && (
               <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.name}</p>
             )}
           </div>
 
+          {/* Phone Number */}
           <div>
-            <label htmlFor="vw-mobile" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              WhatsApp / Mobile Number <span className="text-red-700">*</span>
+            <label htmlFor="vw-phone" className="block text-sm font-semibold text-[#202724] mb-1.5">
+              {t.formPhoneLabel} <span className="text-red-700">*</span>
             </label>
             <input
-              id="vw-mobile"
+              id="vw-phone"
+              name="phone"
               type="tel"
               inputMode="tel"
               required
               autoComplete="tel"
-              value={form.mobile}
-              onChange={(e) => updateField('mobile', e.target.value)}
-              placeholder="10-digit mobile number"
-              aria-invalid={Boolean(fieldErrors.mobile)}
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none tabular-nums"
+              value={form.phone}
+              onChange={(e) => updateField('phone', e.target.value)}
+              placeholder={t.formPhonePlaceholder}
+              aria-invalid={Boolean(fieldErrors.phone)}
+              className="w-full min-h-[48px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none tabular-nums transition-colors"
             />
-            {fieldErrors.mobile && (
-              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.mobile}</p>
+            {fieldErrors.phone && (
+              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.phone}</p>
             )}
           </div>
         </div>
 
-        {/* Row 2: Service & District */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Email */}
           <div>
-            <label htmlFor="vw-service" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Work / Service Needed <span className="text-red-700">*</span>
+            <label htmlFor="vw-email" className="block text-sm font-semibold text-[#202724] mb-1.5">
+              {t.formEmailLabel} <span className="text-red-700">*</span>
             </label>
-            <select
-              id="vw-service"
+            <input
+              id="vw-email"
+              name="email"
+              type="email"
+              inputMode="email"
               required
-              value={form.service}
-              onChange={(e) => updateField('service', e.target.value)}
-              aria-invalid={Boolean(fieldErrors.service)}
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            >
-              <option value="">Select engineering service</option>
-              {SERVICES.map((s) => (
-                <option key={s.id} value={s.name}>
-                  {s.name}
-                </option>
-              ))}
-              <option value="Multiple Services">Multiple Services</option>
-              <option value="Not Sure – Need Guidance">Not Sure – Need Guidance</option>
-            </select>
-            {fieldErrors.service && (
-              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.service}</p>
+              autoComplete="email"
+              value={form.email}
+              onChange={(e) => updateField('email', e.target.value)}
+              placeholder={t.formEmailPlaceholder}
+              aria-invalid={Boolean(fieldErrors.email)}
+              className="w-full min-h-[48px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none transition-colors"
+            />
+            {fieldErrors.email && (
+              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.email}</p>
             )}
           </div>
 
+          {/* City */}
           <div>
-            <label htmlFor="vw-district" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Project Location (Tamil Nadu) <span className="text-red-700">*</span>
+            <label htmlFor="vw-city" className="block text-sm font-semibold text-[#202724] mb-1.5">
+              {t.formCityLabel} <span className="text-red-700">*</span>
             </label>
-            <select
-              id="vw-district"
+            <input
+              id="vw-city"
+              name="city"
+              type="text"
+              list="south-india-cities"
               required
-              value={form.district}
-              onChange={(e) => updateField('district', e.target.value)}
-              aria-invalid={Boolean(fieldErrors.district)}
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            >
-              <option value="">Select district / city</option>
-              {TAMIL_NADU_DISTRICTS.map((dist) => (
-                <option key={dist} value={dist}>
-                  {dist}
-                </option>
+              autoComplete="address-level2"
+              value={form.city}
+              onChange={(e) => updateField('city', e.target.value)}
+              placeholder={t.formCityPlaceholder}
+              aria-invalid={Boolean(fieldErrors.city)}
+              className="w-full min-h-[48px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none transition-colors"
+            />
+            <datalist id="south-india-cities">
+              {SOUTH_INDIA_CITIES_SUGGESTIONS.map((c) => (
+                <option key={c} value={c} />
               ))}
-            </select>
-            {fieldErrors.district && (
-              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.district}</p>
+            </datalist>
+            {fieldErrors.city && (
+              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.city}</p>
             )}
-          </div>
-        </div>
-
-        {form.district === 'Other District in Tamil Nadu' && (
-          <div>
-            <label htmlFor="vw-other-district" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Enter Your Town / District <span className="text-red-700">*</span>
-            </label>
-            <input
-              id="vw-other-district"
-              type="text"
-              required
-              value={form.otherDistrict}
-              onChange={(e) => updateField('otherDistrict', e.target.value)}
-              placeholder="e.g., Kumbakonam, Pollachi, Sivakasi"
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            />
-            {fieldErrors.otherDistrict && (
-              <p className="mt-1.5 text-xs font-medium text-red-700">{fieldErrors.otherDistrict}</p>
-            )}
-          </div>
-        )}
-
-        {/* Row 3: Quick Qualification (Property Type, Budget, Start Timeline) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label htmlFor="vw-project-type" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Property Type
-            </label>
-            <select
-              id="vw-project-type"
-              value={form.projectType}
-              onChange={(e) => updateField('projectType', e.target.value)}
-              className="w-full min-h-[46px] px-3 py-2.5 text-sm text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            >
-              <option value="">Select type</option>
-              {PROJECT_TYPES.map((pt) => (
-                <option key={pt} value={pt}>
-                  {pt}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="vw-budget" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Approx. Budget
-            </label>
-            <select
-              id="vw-budget"
-              value={form.budgetBand}
-              onChange={(e) => updateField('budgetBand', e.target.value)}
-              className="w-full min-h-[46px] px-3 py-2.5 text-sm text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            >
-              <option value="">Select budget</option>
-              {BUDGET_BANDS.map((band) => (
-                <option key={band} value={band}>
-                  {band}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="vw-timeline" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Start Timeline
-            </label>
-            <select
-              id="vw-timeline"
-              value={form.startTimeline}
-              onChange={(e) => updateField('startTimeline', e.target.value)}
-              className="w-full min-h-[46px] px-3 py-2.5 text-sm text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            >
-              <option value="">Select timeline</option>
-              {TIMELINE_OPTIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Row 4: Optional Area & Short Note */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="sm:col-span-1">
-            <label htmlFor="vw-area" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Approx. Area (Optional)
-            </label>
-            <input
-              id="vw-area"
-              type="text"
-              value={form.projectArea}
-              onChange={(e) => updateField('projectArea', e.target.value)}
-              placeholder="e.g., 5,000 sq. ft."
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            />
-          </div>
-
-          <div className="sm:col-span-2">
-            <label htmlFor="vw-desc" className="block text-sm font-semibold text-[#202724] mb-1.5">
-              Short Project Requirement (Optional)
-            </label>
-            <input
-              id="vw-desc"
-              type="text"
-              value={form.description}
-              onChange={(e) => updateField('description', e.target.value)}
-              placeholder="e.g., Terrace waterproofing, factory epoxy floor, or new G+2 building"
-              className="w-full min-h-[46px] px-3.5 py-2.5 text-base text-[#202724] bg-[#F7F5EF]/60 border border-[#B9B9B1] rounded-sm focus:bg-white focus:border-[#0B493B] focus:outline-none"
-            />
           </div>
         </div>
 
@@ -548,13 +380,13 @@ export function EnquiryForm({
               className="mt-1 w-4 h-4 accent-[#0B493B] shrink-0"
             />
             <span className="text-xs text-[#454F4B] leading-relaxed">
-              I agree to let V-Will Engineering Private Limited contact me via WhatsApp or phone regarding this construction enquiry, in line with the{' '}
+              {t.formConsent}{' '}
               <button
                 type="button"
                 onClick={() => onNavigatePrivacy?.()}
                 className="text-[#0B493B] font-semibold underline underline-offset-2 cursor-pointer"
               >
-                Privacy Policy
+                {t.formPrivacyLink}
               </button>
               .
             </span>
@@ -564,18 +396,16 @@ export function EnquiryForm({
           )}
         </div>
 
-        {/* Single Clear Submit Action */}
+        {/* CTA Button: Submit An Enquiry */}
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <p className="text-xs text-[#454F4B]">
-            Your details go straight to V-Will Engineering WhatsApp ({BUSINESS.phoneDisplay}).
-          </p>
+          <p className="text-xs text-[#454F4B]">{t.formHelper}</p>
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#F7F5EF] bg-[#0B493B] hover:bg-[#07352B] disabled:opacity-60 rounded-sm transition-colors whitespace-nowrap min-h-[48px] cursor-pointer"
+            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-semibold text-[#F7F5EF] bg-[#0B493B] hover:bg-[#07352B] disabled:opacity-60 rounded-sm transition-colors whitespace-nowrap min-h-[50px] cursor-pointer"
           >
             <Send className="w-4 h-4 text-[#C6A46A]" />
-            <span>{submitting ? 'Sending to WhatsApp...' : 'Send Enquiry to WhatsApp'}</span>
+            <span>{submitting ? t.formSubmitting : t.formSubmit}</span>
           </button>
         </div>
       </div>

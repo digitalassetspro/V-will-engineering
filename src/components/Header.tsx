@@ -1,25 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { VWillLogo } from './VWillLogo';
+import { UI_COPY, type Lang } from '../data/siteData';
 
 interface HeaderProps {
   currentPath: string;
+  lang: Lang;
   onNavigate: (path: string, sectionId?: string) => void;
   onOpenEstimate: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: 'Home', path: '/' },
-  { label: 'About', path: '/about-us/' },
-  { label: 'Services', path: '/', sectionId: 'services' },
-  { label: 'Projects', path: '/projects/' },
-  { label: 'Locations', path: '/locations/' },
-  { label: 'Contact', path: '/', sectionId: 'enquiry-form' },
-];
-
-export function Header({ currentPath, onNavigate, onOpenEstimate }: HeaderProps) {
+export function Header({ currentPath, lang, onNavigate, onOpenEstimate }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const t = UI_COPY[lang];
+
+  const NAV_ITEMS = [
+    { label: t.navHome, path: '/' },
+    { label: t.navAbout, path: '/about-us/' },
+    { label: t.navServices, path: '/', sectionId: 'services' },
+    { label: t.navProjects, path: '/projects/' },
+    { label: t.navLocations, path: '/locations/' },
+    { label: t.navContact, path: '/', sectionId: 'enquiry-form' },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -91,7 +94,7 @@ export function Header({ currentPath, onNavigate, onOpenEstimate }: HeaderProps)
           })}
         </nav>
 
-        {/* Zone 3: Single high-contrast primary CTA (desktop) + mobile menu toggle */}
+        {/* Zone 3: Single high-contrast primary CTA + mobile menu toggle */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
@@ -101,7 +104,7 @@ export function Header({ currentPath, onNavigate, onOpenEstimate }: HeaderProps)
             }}
             className="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-[#F7F5EF] bg-[#0B493B] hover:bg-[#07352B] transition-colors rounded-sm whitespace-nowrap shrink-0 cursor-pointer min-h-[42px]"
           >
-            Get Project Estimate
+            {t.navCta}
           </button>
 
           <button
@@ -145,7 +148,7 @@ export function Header({ currentPath, onNavigate, onOpenEstimate }: HeaderProps)
               }}
               className="w-full py-3.5 px-5 text-sm font-semibold text-[#F7F5EF] bg-[#0B493B] hover:bg-[#07352B] rounded-sm transition-colors min-h-[46px] cursor-pointer"
             >
-              Get Project Estimate
+              {t.navCta}
             </button>
           </div>
         </nav>

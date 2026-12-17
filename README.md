@@ -1,9 +1,9 @@
 # V-Will Engineering Private Limited – Corporate Website & Lead Funnel
 
-Implementation of the V-Will Engineering digital experience and lead generation blueprint for Tamil Nadu commercial construction and specialist engineering services.
+Implementation of the V-Will Engineering digital experience and lead generation blueprint for South India commercial construction and specialist engineering services.
 
 ## Included Deliverables
-- **Homepage (`/`)**: All 15 sections in blueprint order (sticky header, hero with optional Tamil helper toggle, trust statistics, customer problem recognition, 11-service portfolio, Why Choose V-Will, filterable project scope portfolio + lightbox, 4-step process, leadership & analyzed brand emblem showcase, interactive Tamil Nadu regional coverage map, honest planning urgency CTA, client reference policy, AEO/GEO FAQ accordion, progressive 2-step enquiry form, and corporate footer).
+- **Homepage (`/`)**: All 15 sections in blueprint order (sticky header, luxury 3D-tilted hero with full English/Tamil parity toggle, trust statistics, customer problem recognition, filterable 11-service portfolio, Why Choose V-Will, filterable project scope portfolio + lightbox, 4-step process, leadership & analyzed brand emblem showcase, interactive South India regional coverage map, honest planning urgency CTA, client reference policy, AEO/GEO FAQ accordion, master contact form (`Name`, `Phone Number`, `Email`, `City`, `Submit An Enquiry`), and corporate footer).
 - **11 Dedicated Service Landing Pages**: `/commercial-construction/`, `/renovation/`, `/waterproofing/`, `/epoxy-coating/`, `/interior-works/`, `/construction-joint-filling/`, `/granite-tiles-work/`, `/plumbing/`, `/road-works/`, `/paver-kerb-stone/`, `/false-ceiling/`.
 - **Supporting Pages**: `/about-us/`, `/projects/`, `/locations/`, `/privacy-policy/`, `/terms/`.
 - **Backend Enquiry API (`server.ts`)**: `POST /api/enquiries` with server-side validation, Indian mobile number verification, honeypot spam protection, rate limiting, duplicate handling, lead qualification scoring (0–100), UTM attribution capture, and optional HTTPS CRM webhook forwarding.
