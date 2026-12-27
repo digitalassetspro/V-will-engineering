@@ -118,9 +118,9 @@ export default function App() {
       });
     } else {
       applyPageSeo({
-        title: "V-Will Engineering | South India's Commercial Construction & Engineering Works",
+        title: "V-Will Engineering | Bangalore's Commercial Construction & Engineering Works",
         description:
-          "South India's commercial construction & engineering works: building construction, renovation, waterproofing, epoxy coating & 11 specialist services. Submit an enquiry today.",
+          "Bangalore's commercial construction & engineering works: building construction, renovation, waterproofing, epoxy coating & 11 specialist services. Submit an enquiry today.",
         canonicalPath: '/',
       });
     }

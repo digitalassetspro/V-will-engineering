@@ -150,7 +150,7 @@ export function EnquiryForm({
     }
 
     const summaryText = lines.join('\n');
-    const whatsappUrl = `https://wa.me/918971212228?text=${encodeURIComponent(summaryText)}`;
+    const whatsappUrl = `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(summaryText)}`;
 
     await new Promise((resolve) => setTimeout(resolve, 260));
 

@@ -14,13 +14,13 @@ Configure in `.env` (never commit secrets):
 - `APP_URL`: Production website URL (`https://www.vwillengineering.com`)
 - `WHATSAPP_CLOUD_API_TOKEN`: Meta WhatsApp Business Cloud API token for automatic backend delivery to V-Will WhatsApp chat
 - `WHATSAPP_PHONE_NUMBER_ID`: Meta WhatsApp Business Cloud API Phone Number ID
-- `WHATSAPP_RECIPIENT_PHONE`: V-Will Engineering WhatsApp number without `+` (defaults to `918971212228`)
+- `WHATSAPP_RECIPIENT_PHONE`: V-Will Engineering WhatsApp number without `+` (defaults to `918971122228`)
 - `CRM_WEBHOOK_URL`: Optional HTTPS CRM endpoint to receive validated enquiry payloads
 - `CRM_API_KEY`: Optional server-side Bearer token for `CRM_WEBHOOK_URL`
 
 ## Pre-Production Asset & Verification Checklist (Appendix B)
 Before publishing to production, replace clearly labelled illustrative assets with client-approved company records:
-1. Official verified Chennai postal address and phone/WhatsApp ownership confirmation (`+91 89712 12228`).
+1. Official verified Chennai postal address and phone/WhatsApp ownership confirmation (`+91 89711 22228`, `murugesan@v-will.in`).
 2. Approved portraits and short biographies for M. Srikanth (Director) and A. Murugesan (Vice President).
 3. Verified V-Will project photography for the hero banner, service cards, and real project case studies from the 179+ completed project register.
 4. Written client-approved testimonials (if publishing named reviews).

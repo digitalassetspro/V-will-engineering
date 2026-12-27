@@ -7,11 +7,12 @@ export const BUSINESS = {
   taglineTa: 'அனுபவத்தால் கட்டமைக்கப்பட்டது. தரத்திற்காக வடிவமைக்கப்பட்டது.',
   domain: 'www.vwillengineering.com',
   url: 'https://www.vwillengineering.com',
-  email: 'vwillengineering@gmail.com',
-  phoneDisplay: '+91 89712 12228',
-  phoneHref: 'tel:+918971212228',
+  email: 'murugesan@v-will.in',
+  phoneDisplay: '+91 89711 22228',
+  phoneHref: 'tel:+918971122228',
+  whatsappNumber: '918971122228',
   whatsappHref:
-    'https://wa.me/918971212228?text=Hello%20V-Will%20Engineering%2C%20I%20would%20like%20to%20discuss%20a%20commercial%20project%20requirement%20in%20South%20India.',
+    'https://wa.me/918971122228?text=Hello%20V-Will%20Engineering%2C%20I%20would%20like%20to%20discuss%20a%20commercial%20project%20requirement.',
   locationSummary: 'Chennai · Serving South India',
   locationSummaryTa: 'சென்னை · தென்னிந்தியா முழுவதும் சேவை',
   experienceStatement: '43+ years of combined engineering experience',
@@ -1296,8 +1297,8 @@ export const HOMEPAGE_FAQS = [
   {
     q: 'How can I contact V-Will Engineering quickly?',
     qTa: 'V-Will Engineering-ஐ விரைவாகத் தொடர்பு கொள்வது எப்படி?',
-    a: 'You can submit the master contact form on this page with your Name, Phone Number, Email and City, call +91 89712 12228 directly, message us on WhatsApp, or email vwillengineering@gmail.com.',
-    aTa: 'இந்தப் பக்கத்தில் உள்ள படிவத்தில் உங்கள் பெயர், தொலைபேசி எண், மின்னஞ்சல் மற்றும் நகரத்தைச் சமர்ப்பிக்கலாம் அல்லது +91 89712 12228 என்ற எண்ணில் அழைக்கலாம் / வாட்ஸ்அப் செய்யலாம்.',
+    a: 'You can submit the master contact form on this page with your Name, Phone Number, Email and City, call or WhatsApp +91 89711 22228 directly, or email murugesan@v-will.in.',
+    aTa: 'இந்தப் பக்கத்தில் உள்ள படிவத்தில் உங்கள் பெயர், தொலைபேசி எண், மின்னஞ்சல் மற்றும் நகரத்தைச் சமர்ப்பிக்கலாம் அல்லது +91 89711 22228 என்ற எண்ணில் அழைக்கலாம் / வாட்ஸ்அப் செய்யலாம் அல்லது murugesan@v-will.in என்ற மின்னஞ்சலில் தொடர்பு கொள்ளலாம்.',
   },
 ];
 
@@ -1315,7 +1316,7 @@ export const UI_COPY = {
     navContact: 'Contact',
     navCta: 'Submit An Enquiry',
     heroEyebrow: '43+ Years of Combined Engineering Experience',
-    heroH1: "South India's Commercial Construction & Engineering Works",
+    heroH1: "Bangalore's Commercial Construction & Engineering Works",
     heroSub:
       'Construction, renovation, waterproofing, epoxy coating and specialist engineering services across South India — delivered by one accountable team.',
     heroProof1: '179+ Completed Projects',
@@ -1432,7 +1433,7 @@ export const UI_COPY = {
     navContact: 'தொடர்பு',
     navCta: 'விசாரணை சமர்ப்பிக்கவும்',
     heroEyebrow: '43+ ஆண்டுகள் ஒருங்கிணைந்த பொறியியல் அனுபவம்',
-    heroH1: 'தென்னிந்தியாவின் வணிக கட்டுமானம் மற்றும் பொறியியல் பணிகள்',
+    heroH1: 'பெங்களூரின் வணிக கட்டுமானம் மற்றும் பொறியியல் பணிகள்',
     heroSub:
       'தென்னிந்தியா முழுவதும் வணிக கட்டிட கட்டுமானம், புதுப்பித்தல், வாட்டர்ப்ரூஃபிங், எபாக்சி ஃப்ளோரிங் மற்றும் சிறப்பு பொறியியல் சேவைகள் – ஒரே நம்பகமான குழுவிடம்.',
     heroProof1: '179+ நிறைவடைந்த திட்டங்கள்',
